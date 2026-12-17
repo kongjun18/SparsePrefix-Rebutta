@@ -1,0 +1,323 @@
+
+\documentclass[sigconf, nonacm]{acmart}
+
+\usepackage{xurl}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage{multirow}
+\usepackage{xcolor}
+
+\captionsetup{font=small, labelfont=bf, tableposition=top}
+
+
+\titlespacing*\section{0pt}{4pt plus 4pt minus 3pt}{4pt plus 2pt minus 0pt}
+\titlespacing*\subsection{0pt}{3pt plus 3pt minus 3pt}{3pt plus 2pt minus 0pt}
+\titlespacing*\subsubsection{0pt}{3pt plus 4pt minus 2pt}{1pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{2pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{5pt plus 2pt minus 2pt}
+
+\newenvironment{compactItemize}{\begin{list}{\scalebox{0.7}{$\bullet$}}{%
+    \setlength{\topsep}{0.8mm}
+    \setlength{\itemsep}{0.25mm}
+    \setlength{\parsep}{0.1mm}
+    \setlength{\itemindent}{0mm}
+    \setlength{\labelwidth}{2mm}
+    \setlength{\labelsep}{2mm}
+    \setlength{\leftmargin}{5mm}
+    \setlength{\partopsep}{0mm}
+}}{\end{list}}
+
+\title{Author Feedback and Revision Plan for SIGMOD Submission 2459}
+% \subtitle{SparsePrefix: an SSD-native index for large-scale KVCache}
+\settopmatter{printfolios=true}
+\begin{document}
+\maketitle
+We appreciate all reviewers for their valuable comments and suggestions, which are very
+helpful in improving our submission. Below, we
+present a detailed revision plan to address the concerns raised.
+
+% Internal drafting notes
+% - **RED** replies need more attention.
+% - ON-GOING experiments
+%   - Recovery time - thread count
+%   - More sophisticated recovery baselines (e.g. on-demand recovery)
+%   - End-to-end experiment: vLLM + LMCache with baselines and our design.
+
+\noindent\textbf{Reviewer 1}\par
+
+% Review summary
+% **Overall Evaluation:** Reject
+%
+% **Novelty:** No novelty
+%
+% **Importance:** No impact expected
+%
+% **Top 3 Critical Points:** {O3, O4, O5}
+%
+% **Required Changes:** N/A
+%
+% **Artifacts:** No artifact was provided.
+
+\noindent\textbf{R1.O1.} We thank the reviewer for this insightful comment. In the revision, we will clarify our system
+positioning in Sections 1 to 3 and briefly contrast SparsePrefix with classic recovery schemes
+(ARIES, Instant Recovery, AWS Aurora, and Azure SQL). SparsePrefix targets \textbf{indexing for
+KVCache blocks with fast prefix-matching and recovery \emph{under a tight DRAM budget}}, where
+high memory usage and slow restart recovery share one root cause: keeping per-block metadata in
+memory. Existing approaches leave a clear gap: \textbf{(1)} the above-mentioned classic recovery
+schemes accelerate restart for disk-resident DBMS, but they do not reduce steady-state in-memory
+state for our index, leaving the \textbf{DRAM budget constraint unsolved}; \textbf{(2)}
+conversely, fetching per-block metadata from on-SSD checkpoint on demand (e.g.~instant recovery)
+or via a naive on-SSD index can reduce the time to serve first query or reduce memory
+consumption, but creates a high \textbf{SSD I/O cost}, because longest-prefix matching still
+triggers random I/O for each matched block. SparsePrefix resolves both bottlenecks with a
+matching two-part design: \textbf{(1)} a \textbf{sparse in-memory routing directory} shrinks
+DRAM state by an order of magnitude, and \textbf{(2)} \textbf{sequential on-SSD segments} pack
+consecutive block metadata to retrieve multiple block metadata entries in a single SSD I/O
+instead of random I/O per block metadata entry. As a result, \textbf{SparsePrefix works
+alongside existing recovery mechanisms} and recovers faster under the same mechanism because far
+less state needs to be restored.
+
+\noindent\textbf{R1.O2.} We thank the reviewer for noting the lack of stronger recovery baselines. In the revision, we
+will add an instant recovery baseline, alongside parallel recovery in R1.O7. Recovery techniques
+shorten the restart but do not reduce the \textbf{in-memory state} and the \textbf{SSD I/O
+cost}. SparsePrefix uses under 10\% of the baselines' in-memory state, shrinking both its
+checkpoint and recovery state. We will report post-restart throughput and P99 latency over time,
+steady-state DRAM, and SSD reads per request.
+
+\noindent\textbf{R1.O3.} We thank the reviewer for noting the need for a more rigorous specification; in the revision, we
+will formalize SparsePrefix in Sections 3--4 by adding: (1) formal definitions and key
+invariants for the routing directory and SSD segments. (2) concise pseudocode for prefix lookup,
+insertion, eviction, and recovery. (3) analytical formulas for DRAM footprint and SSD read I/O.
+
+\noindent\textbf{R1.O4.} We thank the reviewer for this comment. In Sections 1 and 3, we will clarify how SparsePrefix is
+shaped by two SSD considerations: (1) \textbf{DRAM footprint.} Storing full metadata in
+persistent, append-only SSD segments with a sparse DRAM routing layer cuts volatile memory
+footprint, shrinking checkpoint and recovery state; and (2) \textbf{SSD I/O cost.} To avoid
+costly random SSD reads, SparsePrefix aggregates consecutive blocks into sequential segments,
+reducing I/O operations to sustain prefix-matching performance.
+
+\noindent\textbf{R1.O5.} We thank the reviewer for this comment. In the revision, we will (1) clarify this tradeoff in
+Section 2 and (2) add overall performance across three persistence modes (none, +snapshot, and
++snapshot\&WAL) in Section 6. We do not directly measure the cache hit rate drop from lost
+updates because it depends on workload cache reuse patterns and public datasets lack request
+timestamps.
+
+\noindent\textbf{R1.O6.} We thank the reviewer for this important point. In the revision, we will add an end-to-end
+evaluation in Section 6 using an actual LLM serving system to measure 1) TTFT in recovery 2)
+TTFT in steady state.
+
+\noindent\textbf{R1.O7.} We thank the reviewer for raising this question. The revision will extend Section 6.3 to compare
+recovery times at different thread counts.
+
+\noindent\textbf{R1.O8.} We sincerely apologize for this oversight during manuscript preparation. In the revision, we
+will conduct a thorough proofreading pass across the entire paper to ensure completeness and
+polish.
+
+\noindent\textbf{R1.Q1.} We thank the reviewer for this question. In our experiments, periodic snapshotting was disabled
+during the main performance benchmarks, and the recovery evaluation took a single snapshot of
+the final index state. Disabling snapshotting represents a best case for the baselines, whose
+much larger DRAM index states would incur higher checkpointing cost than SparsePrefix's compact
+routing directory.
+
+\noindent\textbf{R1.Q2.} We thank the reviewer for this question. The reported recovery time excludes reopening RocksDB
+and replaying its WAL, although we did not break out this component separately in the
+submission. Across our experiments, RocksDB open time ranges from 151.3 to 181.8 ms. This nearly
+constant cost accounts for 0.16\% to 0.23\% of total recovery time in the Segment-Radix
+baseline, compared to 1.44\% to 3.56\% in SparsePrefix because of SparsePrefix's faster
+recovery. In the revision, we will explicitly state this measurement scope and report the
+RocksDB open time breakdown in Section 6.
+
+\noindent\textbf{R1.Q3.} We thank the reviewer for this question and will add a clear explanation of segment cleanup in
+the revision. Using monotonically increasing segment IDs, the system compares segment IDs
+against the maximum segment ID recorded in the snapshot to identify and delete uncommitted
+segments.
+
+
+
+
+
+% Strong Points
+% **R1.S1:** Consecutive blocks of a sequence are stored together, so one I/O fetches many blocks.
+%
+% **R1.S2:** The in-memory state is small, which keeps the state to restore small.
+
+\noindent\textbf{Reviewer 5}\par
+
+% Review summary
+% **Overall Evaluation:** Major Revision - Many revisions required and an "accept" post revision is not certain
+%
+% **Novelty:** Novel solution
+%
+% **Importance:** The paper contains controversial ideas and/or will generate interesting discussion
+%
+% **Top 3 Critical Points:** O1, S1, S2
+%
+% **Required Changes:** See Q7.
+%
+% **Artifacts:** no
+
+\noindent\textbf{R5.O1.} We thank the reviewer for this important point. In the revision, we will add an end-to-end
+evaluation in Section 6 using an actual LLM serving system to measure 1) TTFT in recovery 2)
+TTFT in steady state.
+
+\noindent\textbf{R5.O2.} We thank the reviewer for this comment and will add a larger single corpus workload evaluation
+in Section 6. At submission time, we used the largest suitable public workload (Ultrachat)
+available to us, and we are currently integrating a larger corpus such as SWE Zero to evaluate
+behavior at greater scale.
+
+\noindent\textbf{R5.O3a.} We thank the reviewer for this comment. The revision will add: 1) recovery time with different
+threads 2) report RocksDB open time 3) the performance and cache hit rate effect of
+re-materialization.
+
+\noindent\textbf{R5.O3b.} We thank the reviewer for this insight and will discuss these possibilities in Section 6.
+Smarter budget allocation (e.g, dynamic filter lengths) and more sophisticated filters
+(e.g.~two-tier filter) could reduce the lost fraction further. However, loss cannot be
+eliminated completely because searches occurring before asynchronous re-materialization finishes
+can still miss entries that are not yet materialized. We will note this boundary clearly
+alongside our existing design.
+
+\noindent\textbf{R5.O3c.} We thank the reviewer for raising this concern. We tested SparsePrefix against an exact
+longest-prefix oracle, verifying that every returned match was a prefix of the oracle's result.
+This check allows shorter matches and detects incorrect matches. The revision will describe this
+validation in Section 6.4.
+
+\noindent\textbf{R5.O4.} We sincerely apologize for this oversight during manuscript preparation. In the revision, we
+will remove the redundant discussion section and conduct a thorough proofreading pass across the
+entire paper to ensure completeness and polish.
+
+\noindent\textbf{R5.Q1.} We thank the reviewer for this question and will explicitly add (1) warm up and metric
+collection descriptions and (2) each baseline internal thread count in the revision. Our
+evaluation already runs under the same thread count across systems and reports steady state
+performance after warm up.
+
+\noindent\textbf{R5.Q2.} We thank the reviewer for this question and will clarify prefix sharing effects in Section 6. 1)
+\textbf{Snapshot size}: recovery evaluation uses replicated datasets because no public dataset
+of this scale exists, and experiments control index entry counts that mainly govern snapshot
+size, so sharing changes have little effect on snapshot size to recover. 2) \textbf{Performance
+and hit rate}: sharing changes can alter routing directory shapes, such as posting list sizes,
+which affects hit rate, so performance and hit rate experiments use unscaled datasets. Prefix
+sharing differences between public datasets and larger real workloads have not been well studied
+and lie outside our scope.
+
+\noindent\textbf{R5.Q3.} We thank the reviewer for raising this concern. We clarify that the hit-rate loss is computed
+against an exact-match oracle on the same workload.
+
+
+
+
+
+% Strong Points
+% **R5.S1:** Motivation. It identifies a real and under-addressed problem in production LLM serving infrastructure---fast crash recovery versus DRAM-speed prefix matching---and motivates it with concrete measured recovery numbers for Redis, Mooncake, and Dynamo.
+%
+% **R5.S2:** Solution. The SparsePrefix design turns two empirically validated workload observations (sequential block-metadata access, low post-match branching) into a coherent SSD-segment plus sparse in-memory routing directory architecture, with adaptive refinement, fingerprint-based candidate filtering, and routing-point pruning all derived from measured distributions.
+%
+% **R5.S3:** Evaluation. It reports 27.3--77.5\(\times\) faster recovery than a DRAM block-hash baseline and 3.70--66.6\(\times\) higher throughput than an SSD block-hash baseline with slightly token hit-rate loss. Moreover, the ablation studies isolate the contribution of each component.
+
+\enlargethispage{12\baselineskip}
+\noindent\textbf{Reviewer 6}\par
+
+% Review summary
+% **Overall Evaluation:** Major Revision - Many revisions required and an "accept" post revision is not certain
+%
+% **Novelty:** Novel problem; Novel solution
+%
+% **Importance:** The paper clearly advances the state of the art in its field; The paper is likely to influence other research in the community
+%
+% **Top 3 Critical Points:** O4, O6, O10
+%
+% **Artifacts:** N/A
+
+\noindent\textbf{R6.O1.} We thank the reviewer for this insightful point. We agree that recomputation can indeed
+outperform loading KVCache over a slow CPU--GPU link or for short prefixes. In the revision, we
+will explicitly clarify this recomputation-versus-loading trade-off in Section 2.1.
+
+\noindent\textbf{R6.O2.} We thank the reviewer for this great intuition, which closely aligns with SparsePrefix. However,
+keeping per-block hashes in memory still leaves two issues: \textbf{(1) slow recovery}, as
+billion-scale hash entries must still be rebuilt, and \textbf{(2) per-block I/Os}, as prefix
+matching must still fetch each matched block's location metadata from SSD. SparsePrefix shares a
+very similar intuition while addressing both: \textbf{\emph{sparse routing}} shrinks in-memory
+state for fast recovery and locates candidate on-SSD segments packing consecutive block
+metadata, while \textbf{\emph{compact filters}} prune mismatched candidates before SSD reads to
+further reduce false positives and unnecessary I/Os. In the revision, we will explicitly discuss
+this alternative in Section 3.1.
+
+\noindent\textbf{R6.O3.} We thank the reviewer for this feedback. We will rewrite this paragraph in Section 1 with a
+concrete example to clearly state both observations: \textbf{(1) sequential access}, where
+matching scans metadata sequentially along a prefix so one SSD segment I/O fetches metadata for
+multiple consecutive blocks, and \textbf{(2) low branching}, where most prefixes split into at
+most three cached paths over the next 256 tokens, so sparse in-memory entries only need to track
+a few candidate segments rather than every block.
+
+\noindent\textbf{R6.O4.} We thank the reviewer for catching this awkward phrasing. We will replace it with \textbf{``To
+narrow down large candidate lists''} and revise similar occurrences of ``discrimination''
+throughout the paper. In the revision, we will also conduct a thorough proofreading pass to
+ensure clear and natural phrasing across the entire manuscript.
+
+\noindent\textbf{R6.O5.} We thank the reviewer for this important question. We clarify that SparsePrefix handles restarts
+of the centralized \textbf{global index} for KVCache, while offloaded KVCache data remains
+intact. \textbf{(1) Production need:} Production systems (e.g., Mooncake, Tair-KVCache) already
+persist their indexes because even occasional restarts (e.g., upgrades, failover, or crashes)
+prevent KVCache reuse, triggering recomputation avalanches. \textbf{(2) Complementary to
+replication:} Fast recovery complements rather than replaces replication, as correlated restarts
+can affect multiple replicas and a restarted replica still needs fast recovery to shorten the
+degraded window. In the revision, we will clarify these points in Section 2.3.
+
+\noindent\textbf{R6.O6.} We thank the reviewer for this critical question. We will clarify in Section 2.3 that
+SparsePrefix targets the \textbf{centralized metadata index}, not GPU KV servers, where fast
+recovery remains essential: \textbf{(1) Process restarts:} Upgrades, OOM, or crashes restart in
+seconds rather than minute-long OS reboots; even after a full reboot, baseline rebuilds still
+add tens of minutes. \textbf{(2) Rerouting limits:} Many deployments run within a single cluster
+without cross-cluster rerouting. Even when available, shifting traffic triggers massive cold
+recomputation that can overload the target cluster, and recent work after our submission shows
+such spikes can cause sustained high latency and throughput drops even after traffic normalizes
+(aka. metastable failure). \textbf{(3) Value after recovery:} SparsePrefix makes the cluster's
+massive intact KVCache discoverable and reusable for subsequent requests within seconds, rather
+than wasting it.
+
+\noindent\textbf{R6.O7.} We thank the reviewer for this helpful catch. The reviewer's intuition is right; we will define
+``span'' with an example at first mention and tighten the ``opportunity'' paragraph. A
+\textbf{span} is a contiguous run of tokens (e.g.~256 tokens) along a prefill request, not just
+decoding tokens.
+
+\noindent\textbf{R6.O8.} We thank the reviewer for noting this. The reviewer's understanding is right. To avoid confusion
+with amortized time complexity, the revision will replace ``amortize storage accesses'' with
+\textbf{``fetch multiple block metadata entries in a single SSD I/O.''} Grouping multiple block
+metadata entries into each segment lets each SSD I/O retrieve them together, avoiding the
+latency cost of separate I/Os for individual entries.
+
+\noindent\textbf{R6.O9.} We agree that the core technique should be clear from the Introduction. The revision will make
+two concrete changes. \textbf{(1) Rewrite the design summary in Introduction}. Specifically,
+SparsePrefix packs co-accessed block metadata entries into \emph{on-SSD segments} and keeps a
+\emph{sparse in-memory routing directory} mapping selected prefixes to candidate segments.
+\emph{Compact filters} further narrow candidate segments down so that, in practice, usually a
+single SSD I/O fetches a candidate segment with multiple metadata entries. On a restart,
+SparsePrefix restores only the small directory instead of rebuilding a full per-block index.
+\textbf{(2) Add a short bridge between Motivation and Design} linking the three challenges to
+this high-level idea, leaving full details to Section 4.1.
+
+\noindent\textbf{R6.O10.} We thank the reviewer for noting this missing context. We will clarify the index benchmark scope
+and report our SSD bandwidth in Section 6.1. \textbf{(1) Metadata index performance, not KVCache
+data transfer.} Figure 6 evaluates metadata index operations (prefix matching and insertion),
+not KVCache data transfers. \textbf{(2) Why \(\sim\)80K req/s fits SSD limits.} Our Samsung 980
+PRO NVMe SSD with XFS delivers \texttt{{[}TODO{]}} GB/s read bandwidth and \texttt{{[}TODO{]}}K
+4K random read IOPS. The \(\sim\)80K req/s rate comes from the short-context UltraChat workload
+(averaging 1.2K tokens per request), which stays well below this limit. First, each request
+reads only \texttt{{[}TODO{]}} KiB of block metadata on average. Second, RocksDB's internal
+cache serves many lookups (\texttt{{[}TODO{]}\%}) from memory, further reducing physical SSD
+I/O.
+
+
+
+% Replies pending for R6.R1, R6.R2, R6.R3.
+
+% Strong Points
+% **R6.S1:** The presentation is understandable.
+%
+% **R6.S2:** The problem is important, but its detailed scenario is questionable.
+%
+% **R6.S3:** The reported empirical results are strong, but we need to re-examine more carefully.
+
+\end{document}

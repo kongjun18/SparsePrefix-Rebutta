@@ -1,0 +1,120 @@
+\documentclass[sigconf, nonacm]{acmart}
+
+% Other imported packages - Viraj
+\usepackage{xurl}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{graphicx}
+% \usepackage{caption}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{multirow}
+
+\usepackage[
+  font = small,
+  labelfont = bf,
+  tableposition = top
+]{caption}
+
+
+
+\newtcolorbox{mybox}[1][blue]{
+    enhanced,
+    colframe={black!25!white},
+    top=2pt,
+    bottom=2pt,
+    left=2pt,
+    right=2pt
+}
+
+\newtcolorbox{mybox2}[1][blue]{
+    enhanced,
+    boxrule=0pt,frame hidden,
+    borderline west={3pt}{0pt}{#1!45!white},
+    colback=#1!7.5!white,
+    sharp corners,
+    top=2pt,
+    bottom=2pt,
+    left=5pt,
+    right=0pt
+}
+
+\newcommand{\qi}[1] {{\color{blue}qi: {#1}}}
+\newcommand{\viraj}[1] {{\color{blue}Viraj: {#1}}}
+\newcommand{\zhichao}[1] {{\color{red}Zhichao: {#1}}}
+
+\usepackage[normalem]{ulem} 
+\newcommand{\edit}[2]{{\color{red}{\sout{#1}}}{\color{blue}{#2}}}
+
+
+\titlespacing*\section{0pt}{4pt plus 4pt minus 3pt}{4pt plus 2pt minus 0pt}
+\titlespacing*\subsection{0pt}{3pt plus 3pt minus 3pt}{3pt plus 2pt minus 0pt}
+\titlespacing*\subsubsection{0pt}{3pt plus 4pt minus 2pt}{1pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{5pt plus 2.0pt minus 2.0pt}
+\setlength{\abovecaptionskip}{2pt plus 1.0pt minus 1.0pt}
+\setlength{\dbltextfloatsep}{5pt plus 2.0pt minus 2.0pt}
+
+
+\newenvironment{compactItemize}{\begin{list}{\scalebox{0.7}{$\bullet$}}{
+    \setlength{\topsep}{0.8mm}
+    \setlength{\itemsep}{0.25mm}
+    \setlength{\parsep}{0.1mm}
+    \setlength{\itemindent}{0mm}  % No additional indentation for items
+    \setlength{\labelwidth}{2mm} % Adjust width for bullet
+    \setlength{\labelsep}{2mm}   % Space between bullet and text
+    \setlength{\leftmargin}{5mm} % Total indentation (label + labelsep + text)
+    \setlength{\partopsep}{0mm}} % No extra space between items and preceding text
+}{\end{list}}
+
+
+
+\begin{document}
+
+\title{Author Feedback and Revision Plan for SIGMOD Submission 708}
+\settopmatter{printfolios=true}
+\maketitle
+
+We appreciate all reviewers for their valuable comments and suggestions, which are very
+helpful in improving our submission. Below, we
+present a detailed revision plan to address the concerns raised.
+
+\noindent\textbf{Reviewer 1}\par
+\noindent\textbf{R1.O1: Novelty of AlpsSearch.} We thank the reviewer for pointing out that some components of AlpsSearch resemble known techniques, such as compressed local codes and asynchronous execution. We will revise the paper to avoid overclaiming these ideas in isolation. Our intended contribution is that RDMA-enabled disaggregated memory has a different cost model from both local DRAM and SSDs, and therefore these techniques must be redesigned and combined around RDMA-specific bottlenecks: small random remote reads, NIC message-rate pressure, wasted fetches, and exposed candidate-state dependencies.
+
+Concretely, the revision will clarify three distinctions. First, \emph{Enhanced Node} is not meant to be a generic larger-degree graph, but an access-shaping mechanism guided by the RDMA request-size knee point. SSD systems benefit from page-sized packing because the I/O unit is already large; in RDMA, blindly packing many nodes increases transfer latency while most co-packed nodes are not visited. Second, \emph{Approximate Filtering} is not only a DiskANN-style reranking structure. In AlpsANN, compressed local codes are used as a pre-fetch gate, so the system avoids issuing RDMA reads for candidates that are unlikely to improve the search. Third, our asynchronous execution is designed for microsecond-scale, byte-addressable RDMA reads and candidate-state dependencies, rather than for hiding millisecond/block-level storage I/O. We will add a technique-level table comparing AlpsANN with DiskANN/PipeANN, d-HNSW, and DistVS, explicitly stating what is reused, what is adapted, and what is new.
+
+\noindent\textbf{R1.O2/O4/O5: Thread configuration, latency/throughput consistency, and component ablation.} We agree that the current evaluation does not sufficiently specify the number of query threads and background workers. This also makes Figure 15 difficult to compare with Figure 12. In the revision, every major figure will include a configuration table listing total CPU threads, query threads, background worker threads, beam width, graph parameters, and whether self-balancing is enabled. We will also make clear which latency results are single-query latency and which are measured under the same concurrency setting as throughput.
+
+We will redraw the breakdown using a consistent total thread budget with the main SIFT1B evaluation. Starting from Remote-Vamana, the revised ablation will incrementally add: Enhanced Node, Approximate Filtering, Asynchronous Pipeline, Asynchronous Lazy Merge, and Self-balanced Pipeline. For each variant, we will report recall-latency, recall-throughput, RDMA requests per query, remote bytes per query, useful/wasted fetch ratio, and memory footprint. This will isolate the contribution of AlpsSearch components, not only the later AlpsANN optimizations. It will also directly test whether Enhanced Node and Approximate Filtering are complementary or redundant. In addition, the revision will separate two questions that are currently mixed together: average query latency under a controlled thread count, and saturated throughput under a full-machine configuration. For each experiment, we will report the same recall target, concurrency level, and thread allocation used to obtain both latency and throughput. We will also include the scripts and command lines in the artifact so the configuration is reproducible.
+
+\noindent\textbf{R1.O3: Missing ANNS+DM baselines.} We thank the reviewer for this important suggestion. The revision will add comparison with the most relevant disaggregated-memory ANNS systems. We will include d-HNSW experimentally if the artifact can run on our datasets and hardware; otherwise, we will implement its key mechanisms, including representative-index caching, RDMA-friendly layout, and batched loading, and clearly mark this as a faithful variant. If the system cannot be reproduced exactly because of unavailable code or different hardware assumptions, we will state the limitation explicitly.
+
+\noindent\textbf{Reviewer 2}\par
+\noindent\textbf{R2.O1/Q1: Comparison with d-HNSW, DistVS, and CXL-ANNS.} We will substantially strengthen both related work and experiments. The revised paper will clarify that d-HNSW focuses on RDMA-friendly HNSW with representative-index caching and query-aware batched loading; DistVS focuses on progressive pruning, RDMA batching, asynchronous execution, and decoupled reranking in a compute-memory disaggregated setting; and CXL-ANNS targets graph-aware caching, prefetching, and relaxed dependency execution under CXL. AlpsANN focuses on the critical path of best-first graph traversal over RDMA by jointly applying RDMA access shaping, local approximate pre-fetch filtering, asynchronous lazy merge, and online producer-consumer balancing. We will add a comparison table covering hardware target, index type, local auxiliary structure, remote-access granularity, dependency relaxation, merge policy, and runtime balancing. We will also include experimental comparisons or best-effort variants as described above. This comparison will be used to refine the contribution statement. In particular, we will no longer claim that using local compressed codes or asynchronous issuing alone is novel. Instead, we will emphasize the RDMA-specific combination of access shaping, pre-fetch filtering, non-blocking merge, and runtime balance control, and we will explicitly discuss where AlpsANN overlaps with prior systems and where it changes the critical path.
+
+\noindent\textbf{R2.O2/Q4: Self-balanced Pipeline and threshold sensitivity.} We agree that the current text overemphasizes Self-balanced Pipeline as a large average-latency improvement, while Figure 15 shows a modest incremental gain over Lazy Merge. We will revise the claim: Self-balanced Pipeline is mainly a robustness and autotuning mechanism, not the largest single source of speedup. Its value is to keep AlpsANN close to the best fixed beam-width/worker configuration across datasets, search depths, and contention levels. The revision will add sensitivity experiments over $\theta_{low}$, $\theta_{high}$, and the Lazy-Merge activation threshold. We will report latency, throughput, recall, defer ratio, and worker allocation. We will also add bursty-load experiments to show whether self-balancing reduces backlog and improves tail behavior when query pressure changes over time.
+
+\noindent\textbf{R2.O3/Q3: Merge-delay analysis.} We thank the reviewer for identifying the confusing comparison. Figure 7a currently uses a global delayed-merge baseline, where all merges are delayed regardless of search stage. This is different from Asynchronous Lazy Merge. AlpsANN activates Lazy Merge only in the convergence phase, when the candidate insertion ratio is already low, and the main thread still performs non-blocking incremental merges of all completed worker results in every iteration. Only unfinished worker results are deferred.
+
+We will rename the Figure 7a baseline as \emph{Global Delayed Merge} and add a new experiment reporting the effective merge-delay distribution in the actual AlpsANN pipeline: same-iteration merge, one-iteration delay, and more-than-one-iteration delay. We will report this distribution for SIFT, DEEP, SPACEV, and SIFT1B, together with the recall loss relative to no lazy merge. This will directly explain why the severe recall drop in the global delayed baseline does not occur in the actual design.
+
+\noindent\textbf{R2.O4: Memory cost accounting.} We agree that the memory overhead is currently scattered. The revision will add a single memory-footprint table reporting raw vectors, base graph, enhanced graph, local SQ/PQ codes, compute-node memory, memory-node memory, and total expansion relative to the base remote graph. We will also add a degree-sensitivity study, e.g., $R=64/96/128$, showing recall, latency, throughput, RDMA traffic, and memory footprint. This will present Enhanced Node as a tunable latency-memory trade-off rather than a universally free optimization. We will also discuss local-memory pressure on the compute node, since the SQ/PQ code table consumes local DRAM and may compete with query execution threads. The revised evaluation will therefore report both remote-memory expansion and local auxiliary memory, making the end-to-end cost of AlpsANN visible rather than only reporting latency.
+
+\noindent\textbf{R2.O5/Q2/Q5: Presentation, graph-matched baselines, and tail latency.} We will rewrite the overview so that AlpsSearch is clearly the base RDMA-aware search framework, while AlpsANN is the full system that adds Lazy Merge and Self-balanced Pipeline. We will simplify Figure 6 into a clean architecture diagram and keep Figure 8 only for the strict-merge versus lazy-merge timeline. We will also add graph-matched in-memory Vamana/HNSW baselines using the same $R$ and $L$ as the remote graph, and revise the high-recall cross-over claim if the result changes. Finally, we will report P50/P95/P99/P999 latency under steady and bursty workloads, and discuss whether deferred worker tasks or self-balancing adjustments affect tail behavior.
+
+\noindent\textbf{Reviewer 3}\par
+\noindent\textbf{R3.O1/O5: Novelty and missing isolation of AlpsSearch.} We thank the reviewer for the direct feedback. We will revise the paper to avoid presenting the components of AlpsSearch as individually new. The key distinction from SSD-based systems is that RDMA-based DM should not be treated simply as a network-attached SSD. SSD-based ANNS amortizes high-latency block I/O, while AlpsANN must handle many fine-grained, byte-addressable, microsecond-scale RDMA reads whose cost comes from per-request overhead, NIC processing, and candidate-dependency stalls. This is why SSD-style packing is not directly effective: our visit-hit-rate and RDMA knee-point analyses show that large packed reads fetch many unused nodes and can move beyond the efficient RDMA request-size region.
+
+The revision will add a degree/filtering ablation comparing low-degree graphs, high-degree graphs, Enhanced Node only, Approximate Filtering only, and their combination. Besides end-to-end latency and throughput, we will report RDMA access count, transferred bytes, useful fetch ratio, and memory cost. These measurements will show when the two techniques are complementary and when a smaller-memory configuration is preferable.
+
+\noindent\textbf{R3.O2: CXL claim.} We agree that the current CXL statement in the introduction is too strong. We will remove the strong portability claim from the introduction and move a shorter, more cautious discussion to the limitations section. The revised text will state that AlpsANN is designed and evaluated for RDMA-based disaggregated memory; some ideas may transfer to CXL-like lower-latency remote memory, but this requires separate validation. If space permits, we will add a latency-sensitivity experiment using emulated lower remote latency to show how the benefits change as remote access becomes faster.
+
+\noindent\textbf{R3.O3: Scale-out claim.} We will clarify the scope of our current scale-out evaluation. AlpsANN partitions the graph by node-ID ranges and routes RDMA reads using offset-based mapping, so the logical graph and search procedure remain unchanged. However, the current multi-region experiment mainly measures software-level overhead and does not capture switch contention or a full multi-rack deployment. The revision will add implementation details on partition metadata, RDMA queue pairs, completion polling, and request routing. We will soften the claim to ``software-level support for partitioned remote memory.'' If additional machines are available, we will add real multi-memory-node results; otherwise, we will explicitly state the limitation. We will also clarify that our current partitioning is not a new graph-partitioning algorithm: it is an engineering mechanism for storing a single logical graph over multiple remote memory regions. Therefore, we will avoid implying that AlpsANN solves all cluster-level placement and network-contention issues.
+
+\noindent\textbf{R3.O4: Memory cost-effectiveness.} We agree that memory expansion should not be dismissed simply because DM can scale. In addition to the footprint table and degree-sensitivity study described above, we will add a cost/performance discussion that reports performance per GB of remote memory for different enhanced-node degrees. We will revise the text to state that Enhanced Node is a tunable latency-memory trade-off. This will make the design choice transparent and allow readers to select a lower-memory configuration when cost is more important than latency.
+
+\noindent\textbf{Editorial Changes.}
+We will proofread the paper, fix terminology such as AlpsSearch versus AlpsANN, reduce figure redundancy, and revise the contribution statement to emphasize the system-level RDMA redesign rather than isolated known techniques.
+
+\end{document}

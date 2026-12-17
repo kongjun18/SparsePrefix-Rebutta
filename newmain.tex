@@ -1,0 +1,522 @@
+\documentclass[sigconf, nonacm]{acmart}
+
+% Other imported packages - Viraj
+\usepackage{xurl}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{graphicx}
+% \usepackage{caption}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{multirow}
+
+\usepackage[
+  font = small,
+  labelfont = bf,
+  tableposition = top
+]{caption}
+
+
+
+\newtcolorbox{mybox}[1][blue]{
+    enhanced,
+    colframe={black!25!white},
+    top=2pt,
+    bottom=2pt,
+    left=2pt,
+    right=2pt
+}
+
+\newtcolorbox{mybox2}[1][blue]{
+    enhanced,
+    boxrule=0pt,frame hidden,
+    borderline west={3pt}{0pt}{#1!45!white},
+    colback=#1!7.5!white,
+    sharp corners,
+    top=2pt,
+    bottom=2pt,
+    left=5pt,
+    right=0pt
+}
+
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+
+% 定义审稿人意见的盒子样式
+\newcommand{\reviewercomment}[1]{%
+\begin{tcolorbox}[
+    colback=gray!30,
+    colframe=gray!10,
+    boxrule=0pt,
+    arc=0mm,
+    left=2pt,
+    right=2pt,
+    top=1pt,
+    bottom=1pt,
+    before skip=2pt,
+    after skip=2pt
+]
+#1
+\end{tcolorbox}
+}
+
+
+\newcommand{\qi}[1] {{\color{blue}qi: {#1}}}
+\newcommand{\viraj}[1] {{\color{blue}Viraj: {#1}}}
+\newcommand{\zhichao}[1] {{\color{red}Zhichao: {#1}}}
+
+\usepackage[normalem]{ulem} 
+\newcommand{\edit}[2]{{\color{red}{\sout{#1}}}{\color{blue}{#2}}}
+
+
+\titlespacing*\section{0pt}{4pt plus 4pt minus 3pt}{4pt plus 2pt minus 0pt}
+\titlespacing*\subsection{0pt}{3pt plus 3pt minus 3pt}{3pt plus 2pt minus 0pt}
+\titlespacing*\subsubsection{0pt}{3pt plus 4pt minus 2pt}{1pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{5pt plus 2.0pt minus 2.0pt}
+\setlength{\abovecaptionskip}{2pt plus 1.0pt minus 1.0pt}
+\setlength{\dbltextfloatsep}{5pt plus 2.0pt minus 2.0pt}
+
+
+\newenvironment{compactItemize}{\begin{list}{\scalebox{0.7}{$\bullet$}}{
+    \setlength{\topsep}{0.8mm}
+    \setlength{\itemsep}{0.25mm}
+    \setlength{\parsep}{0.1mm}
+    \setlength{\itemindent}{0mm}  % No additional indentation for items
+    \setlength{\labelwidth}{2mm} % Adjust width for bullet
+    \setlength{\labelsep}{2mm}   % Space between bullet and text
+    \setlength{\leftmargin}{5mm} % Total indentation (label + labelsep + text)
+    \setlength{\partopsep}{0mm}} % No extra space between items and preceding text
+}{\end{list}}
+
+
+\begin{document}
+\raggedbottom
+\title{Revision Letter}
+
+\settopmatter{printfolios=true}
+\maketitle
+We sincerely thank the reviewers for their constructive feedback. We have addressed all revision points as summarized below. The re-
+vised content is marked in {\color{orange}orange} (common concerns), {\color{red}red} (Reviewer 1), {\color{green!50!black}green} (Reviewer 2), and {\color{blue}blue} (Reviewer 3).
+% \section*{Response to Common Concerns}
+% \edit{
+% \noindent \textbf{(1) Write Amplification, Network I/O, and Downstream Compaction Effects (R1.O3, R2.O4/Q2)}. We thank the comments regarding write amplification, network I/O, and the downstream effects of O$^3$-LSM on deeper compaction levels. 1) We will add a detailed analysis of write amplification (WA) of the experiments in Section 5.2 workloads, including total logical data written, the physical bytes written at L0, L1, and higher levels after compaction, and compute WA as physical writes divided by logical writes. As an example (256 B values, RandomWrite workload, logical input = 12.5 GB), our preliminary measurements for O$^3$-LSM and Disaggregated RocksDB are shown in Table~\ref{tab:wa-example}, O$^3$-LSM produces a smaller L0 size and less write amplification. 
+% 2) We will break down network traffic for all three workloads into: CN to DM for memtable transferring and read delegation requests, DM to CN for memtable retrieve and read delegation responses, CN to DS for local flush traffic, DM to DS for remote flush traffic.
+% 3) Regarding deeper levels, the compaction logic below L1 is unchanged in O$^3$-LSM, but it operates on fewer overlapping SSTables and therefore incurs less write amplification. With the sharded L0,  the pressure and shape of the workload seen by L1+ compactions, not their semantics. We will include the full results across the three workloads (RandomWrite, RandomRead, Mixed) in the revised paper.
+% }{
+% \noindent \textbf{R1.O3, R2.O4/Q2}. 
+% We thank the reviewers for their insights. We first address common questions around Write Amplification, Network I/O, and Downstream Compaction Effects.
+% \begin{compactItemize}
+%     \item \textbf{Write Amplification (WA)}. We will add detailed analysis of WA of the experiments in Section 5.2, including total data written at L0, L1, and higher levels after compaction, and compute WA as physical writes divided by logical writes. We show a preliminary example in Table~\ref{tab:wa-example} to demonstrate how O$^3$-LSM produces less write amplification. 
+%     \item \textbf{Network I/O}. We will break down network traffic in four categories: CN$\rightarrow$DM (memtable transfer and read delegation request), DM$\rightarrow$CN (memtable retrieval and read delegation responses), CN$\rightarrow$DS (local flush), DM$\rightarrow$DS (remote flush).
+%     \item \textbf{Downstream Compaction Effects.} O$^3$-LSM does not change compaction logic below L1. However, it operates on fewer overlapping SSTables (Section ) and therefore incurs less WA. The revised paper will include the full results across the three workloads (RandomWrite, RandomRead, Mixed).
+% \end{compactItemize}
+% }
+% \begin{table}[t]
+% \centering
+% \footnotesize
+% \caption{Write amplification for the RandomWrite workload (256\,B values, 50M writes, 12.5\,GB logical input).}
+% \label{tab:wa-example}
+% \begin{tabular}{lrrrr}
+% \toprule
+% \multirow{2}{*}{Level / Metric} & \multicolumn{2}{c}{O$^3$-LSM} & \multicolumn{2}{c}{Disaggregated RocksDB} \\
+% \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+%  & Bytes (GB) & WA & Bytes (GB) & WA \\
+% \midrule
+% Logical input                & 12.5   & 1.00 & 12.5   & 1.00 \\
+% L0 flush writes              & $X_{0}$   & $X_{0}/12.5$ & $X_{0}'$   & $X_{0}'/12.5$ \\
+% L1 compaction writes         & $X_{1}$   & $X_{1}/12.5$ & $X_{1}'$   & $X_{1}'/12.5$ \\
+% L2+ compaction writes        & $X_{2}$   & $X_{2}/12.5$ & $X_{2}'$   & $X_{2}'/12.5$ \\
+% \midrule
+% Total physical bytes written & $X_{\text{tot}}$ & $X_{\text{tot}}/12.5$ & $X_{\text{tot}}'$ & $X_{\text{tot}}'/12.5$ \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+% \begin{table}[t]
+% \centering
+% \footnotesize
+% \caption{Example write amplification for RandomWrite (256\,B values, 50M writes).}
+% \label{tab:wa-example}
+% \begin{tabular}{lcc}
+% \toprule
+% Metric               & O$^3$-LSM & Disagg. RocksDB \\
+% \midrule
+% L0 compaction writes (GB)        & 12.6   & 12.7     \\
+% L1 compaction writes (GB)   & 18.4   & 22.4     \\
+% L2 compaction writes (GB)   & 19.1   & 24.2     \\
+% Total physical bytes (GB)   & 50.1  & 59.3    \\
+% Write amplification (WA)    & 3.9 & 4.7 \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+% \begin{figure}[t]
+%   \centering
+%   \begin{minipage}[t]{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{sec5-2_wa_bar.pdf}
+%     \captionsetup{labelformat=parens, labelsep=space}
+%   \end{minipage}
+%   \caption{Example write amplification for RandomWrite (256\,B values, 50M writes).}
+%   \label{fig:stable}
+% \end{figure}
+
+% \begin{figure}[t]
+%   \centering
+%   % ---- (a) WA bar ----
+%   \begin{subfigure}[t]{0.66\linewidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{sec5-2_wa_bar.pdf}
+%     \subcaption{Write amplification for RandomWrite (256\,B, 50M writes).}
+%     \label{fig:wa-bar}
+%   \end{subfigure}
+%   \hfill
+%   % ---- (b) Stability boxplot ----
+%   \begin{subfigure}[t]{0.33\linewidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{sec5-2_5G_stability_boxplot_randomwrite.pdf}
+%     \subcaption{Random write throughput stability.}
+%     \label{fig:stable-box}
+%   \end{subfigure}
+
+%   \caption{Example write amplification and throughput stability for RandomWrite.}
+%   \label{fig:wa-stability}
+% \end{figure}
+% \noindent \textbf{(2) Sharding Strategy, Skew Handling, and Bandwidth Mitigation (R2.O2, R3.O4)}.
+% We thank the reviewer for the insightful questions regarding the shard-level design and its evaluation. 
+% In O$^3$-LSM, sharding is based on a lightweight deterministic hash partitioning over the key space. This approach does not attempt to compute an optimal partitioning but instead provides a simple, low-overhead mechanism that produces multiple independent shard tasks which can be flushed in parallel by remote executors without coordination. %Although the best partitioning strategy is an open and long-standing research problem, O$^3$-LSM establishes a practical foundation for exploring more advanced dynamic partitioning in future work.
+% While O$^3$-LSM does not currently implement dynamic repartitioning, O$^3$-LSM handles imbalance by allowing other executors to continue flushing shards independently. If a single shard becomes a hotspot, the scheduler will receive more flush tasks of a certain shard and distribute them across the executors for high parallism. As shown in the paper Figure 8, O$^3$-LSM performs well under both Zipfian (highly skewed) and uniform workloads.
+% In the revision, we will extend the evaluation to compare configurations with and without sharding optimization under skewed distributions, and we will add measurements of the average and peak network bandwidth across different nodes to show how sharded flush mitigates bandwidth bursts by breaking large flush units into smaller shard-level tasks that are scheduled and transmitted independently.
+
+% \noindent \textbf{(3) Discussion about CXL (R1.Q1, R3.O8)}.
+% We thank the reviewer for raising this question about adapting O$^3$-LSM under CXL. We clarify that O$^3$-LSM does not require a redesign when CXL becomes available, and that the problems we target still exist in a CXL-based architecture. Even with CXL.mem’s lower-latency load/store access, a pointer-rich memtable still needs a DM-friendly layout to be directly searchable remotely, and flush/compaction still generate substantial write I/O and contention. Likewise, our design remains useful, since CXL reduces access latency but does not remove the need to avoid costly remote traversals and to balance the flush work across nodes. Thus, CXL would mainly replace RDMA verbs with load/store access, but the core design of O$^3$-LSM (DM-optimized memtables, shard-level flush, and read delegation) remains applicable and beneficial. In the revision, we will remove it from Section 1, and add a short discussion that explicitly describes the relationship between O$^3$-LSM and CXL in the design section.
+\vspace{-5pt}
+\section*{Reviewer 1}
+\vspace{-5pt}
+\reviewercomment{
+\textbf{R1.O1.} The description of contributions in Section 1 is not helpful because you start talking about the internals of your approach without more context.
+}
+ 
+% We thank the reviewer for this helpful suggestion. We agree that the contribution bullets in Section 1 introduce low-level components (e.g., index-block, KV-block) too early.
+We thank the reviewer for the insight and agree that Section 1 introduces low-level components too early.
+We have rewritten the first contribution in Section 1 as follows: \emph{O$^3$-LSM introduces a DM-optimized memtable that is designed to be directly searchable on DM without heavy reconstruction. Instead of transferring and rebuilding pointer-intensive memtables remotely at DM, O$^3$-LSM writes memtables in a DM-friendly, memory-contiguous layout with index-data separation so that offloading becomes a cheap data transfer and the memtable can be queried on DM as is.}
+
+\reviewercomment{
+\textbf{R1.O2.} The moneyshot experiment in Section 5.2 is interesting but clearly show a trend that O3-LSM's performance decreases substantially as the value size increases. First of all, it would be helpful to list the read/write ratios for these workloads in Figure 7 so that they are more upfront instead of embedded them in the text. Second, it looks like the performance drops nearly 50\% (~400kops -> ~200kops) when the value size increases from 64b to 256b. This happens for both connection speeds on all workloads except for RandomRead on 1Gbps. You provide a single dLSM number per workload but don't report what value size you use for it and whether it exhibits the same downward trend as O3-LSM. What happens when you use 512b + 1024b value sizes? Does O3-LSM perform the same as the other baselines?
+}
+
+We appreciate the reviewer’s request for a deeper investigation into how value sizes impact performance. We have expanded the experimental analysis in Section 5.2 to provide a clearer picture of system behavior under varying loads. First, we have updated Figure 7 to include explicit annotations for the read/write ratios of each workload, ensuring the context of the throughput measurements is immediately clear to the reader. Furthermore, we have extended these experiments to include larger value sizes, specifically 512B and 1024B and included dLSM as a baseline across different value sizes. Our new measurements reveal that dLSM also experiences a similar downward trend. For instance, as value size increases from 64B to 1024B, dLSM’s throughput drops from 1.23M ops/s to 0.53M ops/s for random writes and from 1.53M ops/s to 0.82M ops/s for mixed workloads. Since the throughput is bounded by the network bandwidth (fixed), as the key-value size increases, the OPS of all the baselines, including $O^3$-LSM, will drop accordingly. We have added a dedicated discussion in the paper explaining that $O^3$-LSM maintains a consistent performance advantage over other baselines due to its efficient flush offloading.
+
+\reviewercomment{
+\textbf{R1.O3.} You should report the write amplification for the different implementations for the Section 5.2 workloads. 256b values * 50M }
+
+\reviewercomment{
+writes ~= 12.5GB of writes. How much total data after compaction are the implementations reading/writing? The analysis in Section 5.2 suggests that O3-LSM writing less than the others but it would helpful to measure that. I would also measure network I/O as well. There are a lot of moving parts in O3-LSM and it would be helpful understand what component is doing what.
+}
+
+We thank the reviewer for the insightful suggestion to report write amplification (WA) and network I/O. 
+We have added a detailed analysis of Write Amplification within Section 5.3. We also include the total data written across all levels of the LSM-tree ($L_0$, $L_1$, and higher levels) after compaction is complete. Our updated results, summarized in Table 2, demonstrate that $O^3$-LSM produces less total WA compared to other baselines. This is because $O^3$-LSM generates fewer overlapping $L_0$ SST files via shard-level flush offloading and memtable offloading, which reduces the overlapping key ranges during subsequent compaction levels, thereby mitigating the overall WA. Furthermore, we have added a comprehensive breakdown of network I/O to Table 5 in Section 5.3 to clarify how $O^3$-LSM redistributes traffic across different nodes. This breakdown reveals that while $O^3$-LSM increases traffic to the disaggregated memory layer, it simultaneously reduces the pressure on the compute nodes' network I/O to the storage layer. By balancing the execution of flushes to the DM nodes or other available CNs, our design avoids concentrating flush traffic on a single node and illustrates how network I/O is redistributed across available resources.
+
+% \noindent \textbf{R1.O3.}
+% We thank the reviewer for the insightful comment.
+% We will add a write amplification (WA) analysis for all Section 5.2 workloads, reporting logical bytes written and physical bytes written at L0, L1, and computing WA = physical / logical writes for each system. Table~\ref{tab:wa-example} shows preliminary results on how O$^3$-LSM produces a smaller L0 size and less write amplification. 
+% We will also break down network traffic into CN$\rightarrow$DM (memtable transfer and read delegation request), DM$\rightarrow$CN (memtable retrieval and read delegation responses), CN$\rightarrow$DS (local flush), DM$\rightarrow$DS (remote flush) to show where O$^3$-LSM saves I/O compared to baselines. 
+% Finally, we will clarify that compaction logic below L1 is unchanged; O$^3$-LSM reduces L0 overlap, which in turn reduces the amount of data that must be rewritten in deeper levels.
+\reviewercomment{
+\textbf{R1.O4.} Although it is swell that you integrated O3-LSM into KvRocks, the workload you ran with it in Section 5.4 was disappointing. Are you just running GET and SETs? Isn't this workload basically the same as the db\_bench and YCSB workload from Section 5.2? Presumably the `redis-benchmark` client is running on the same box as KvRocks? What real-world application would run all the SETs first followed by the GETs? Why not mix the workload? Why didn't you include Nova-LSM in the results?
+}
+
+% We thank the reviewer for highlighting the limitations of the current KvRocks evaluation. Our goal in this experiment was to validate that O$^3$-LSM can be integrated into an end-to-end, production-grade KV store and that the benefits observed in Section 5.2 carry over to a full system. In the revision, we will extend the KvRocks evaluation to use a richer set of redis-benchmark workloads, including SET-only, GET-only, and mixed GET/SET workloads with 10/90, 50/50, and 90/10 read/write ratios, as well as pipelined variants. We will also run each workload with both co-located and remote clients to better reflect real-world deployment scenarios.
+% Regarding the inclusion of Nova-LSM, we clarify that KvRocks is tightly coupled to RocksDB and relies on several RocksDB-specific features (e.g., column families, advanced compaction controls, and tuning APIs). Nova-LSM is implemented over LevelDB, and substituting LevelDB would require re-implementing a significant portion of RocksDB’s extended interface and storage features, making direct integration impractical. Instead, we integrate CaaS-LSM into KvRocks, which allows us to compare O$^3$-LSM against another state-of-the-art design in a fair, end-to-end environment.
+%We thank the reviewer for his appreciation of the integration. 
+%Our intent in the experiment is to show O$^3$-LSM integration into a production-grade KV-store and how its benefits carry over.
+We have expanded our KvRocks evaluation in Section 5.4 to include a comprehensive suite of benchmarks, as detailed in Table 8. This includes GET-only, SET-only, and various mixed GET/SET ratios (10/90, 50/50, and 90/10), along with pipelined variants and both co-located and remote client configurations. Our new results demonstrate that $O^3$-LSM consistently outperforms both Disagg-RocksDB and CaaS-LSM across all Redis-benchmark scenarios. Specifically, in SET-only and Mixed 10/90 workloads, $O^3$-LSM achieves up to 4.4$\times$ higher throughput and 54\% lower P99 latency. Even in network-intensive remote client configurations and high-throughput pipelined workloads, $O^3$-LSM maintains a significant lead, outperforming CaaS-LSM by approximately 3.0$\times$. These gains are directly attributed to our shard-level parallelization and memtable offloading, which successfully prevent the write stalls and I/O imbalances that bottleneck other disaggregated solutions in real-world application settings. Regarding Nova-LSM's inclusion, KvRocks relies on RocksDB-specific features like column families. Integrating the leveldb-based Nova-LSM would require significant code rewriting and is outside the paper's scope. Instead, we integrate CaaS-LSM into KvRocks to compare with O$^3$-LSM for end-to-end performance.
+
+% We integrated three different disaggregated storage engines into KvRocks: Disagg-RocksDB, CaaS-LSM, and $O^3$-LSM. We have now included a comprehensive suite of benchmarks, including GET-only, SET-only, and various mixed GET/SET ratios (10/90, 50/50, 90/10), along with pipelined variants and both co-located and remote client configurations.
+% In the revision, we will extend the KvRocks evaluation to include more Redis-benchmark workloads: GET-only, SET-only, and mixed GET/SET with 10/90, 50/50, and 90/10 ratios, plus pipelined variants, and we will run both co-located and remote clients. 
+% Regarding Nova-LSM's inclusion, our revision will clarify that KvRocks relies on RocksDB-specific features like column families and advanced compaction controls. Integrating the leveldb-based Nova-LSM would require significant code rewriting and is outside the paper's scope. Instead, we integrate CaaS-LSM into KvRocks to compare with O$^3$-LSM for end-to-end performance.
+%against another state-of-the-art design in a fair, end-to-end environment. We will ensure this is explicit in the revision.
+% \begin{figure}
+% \noindent
+% \begin{minipage}{\linewidth}
+%     \begin{minipage}[t]{0.62\linewidth}
+%         \centering
+%         \setlength{\tabcolsep}{3pt}
+%         \footnotesize
+%         \captionof{table}{Example write amplification for RandomWrite (256B values, 50M writes).}
+%         \label{tab:wa-example}
+%         \begin{tabular}{lcc}
+%             \toprule
+%             Metric               & O$^3$-LSM & \begin{tabular}[c]{@{}c@{}}Disagg.\\RocksDB\end{tabular} \\
+%             \midrule
+%             L0 compaction writes (GB)        & 12.6   & 12.7     \\
+%             L1 compaction writes (GB)   & 18.4   & 22.4     \\
+%             L2 compaction writes (GB)   & 19.1   & 24.2     \\
+%             Total physical bytes (GB)   & 50.1  & 59.3    \\
+%             Write amplification (WA)    & 3.9 & 4.7 \\
+%         \bottomrule
+%         \end{tabular}
+%     \end{minipage}
+%     \hfill
+%     \begin{minipage}[t]{0.35\linewidth}
+%         \captionof{figure}{Random write throughput stability.}
+%         \centering
+%         \vspace{0pt}
+%         \includegraphics[width=\linewidth]{sec5-2_5G_stability_boxplot_randomwrite.pdf}
+%         \label{fig:stable}
+%     \end{minipage}
+% \end{minipage}
+% \end{figure}
+\reviewercomment{
+\textbf{R1.Q1.} Although CXL.cache/CXL.mem hardware is not available yet, it would be nice if the authors could say more about what would change in their design when CXL becomes available. Is it a complete re-design? Would O3-LSM's design decisions change?
+
+}
+
+We have added a dedicated discussion at the end of Section 4.1 to explicitly address the relationship between $O^3$-LSM and CXL. We have clarified that $O^3$-LSM does not require a fundamental redesign to benefit from CXL. While CXL.mem provides lower-latency load/store access compared to RDMA, the core principles of $O^3$-LSM remain essential. Our DM-friendly layout mitigates costly "pointer chasing" over the network, and our shard-level offloading and read delegation provide the orchestration necessary to prevent I/O bottlenecks. By moving this discussion to the design section, we highlight that $O^3$-LSM is not merely an RDMA optimization but a robust architecture for other possible high-performance disaggregated memory technologies.
+% We thank the reviewer for raising this question about adapting O$^3$-LSM under CXL. We clarify that O$^3$-LSM does not require a full redesign when CXL becomes available. Even with CXL.mem’s lower-latency load/store access, a pointer-rich memtable still needs a DM-friendly layout to be directly searchable remotely. Likewise, our design remains useful, since CXL reduces access latency but does not remove the need to avoid costly remote memory traversals and to balance the flush work across nodes. Thus, the core design of O$^3$-LSM (DM-optimized memtables, shard-level flush, and read delegation) remains applicable and beneficial with CXL. In the revision, we will add a short discussion that explicitly describes the potential of O$^3$-LSM with CXL in the design section.
+\reviewercomment{
+\textbf{R1.Q2.} Are you implying in Figure 1(b) that disaggregated LSM architectures do not have SSTable levels like the monolithic architecture in Figure 1(a)?
+}
+
+We have corrected Figure 1(b) to ensure it is not misinterpreted. The disaggregated LSM designs maintain the same multi-level SSTable hierarchy.
+\reviewercomment{
+\textbf{R1.Q3.} How stable are the performance results for these systems? In real-world LSMs, compaction greatly affects performance/latency. You add error bars to your throughput graphs (Figures 7 + 8 + 9 + 10a + 11a + 12). You should also data labels for these bars as well.
+}
+
+We added a performance stability analysis in Section 5.3, specifically including a throughput time-series plot (Figure 13) and a throughput box plot (Figure 14). As illustrated in our time-series analysis, $O^3$-LSM exhibits performance stability. While Disagg-RocksDB and Nova-LSM suffer from frequent throughput dips and wide variance, which is largely due to monolithic flush operations blocking foreground writes. In contrast, $O^3$-LSM maintains a consistently high and smooth throughput profile. This statistical robustness is confirmed by the box plots, where $O^3$-LSM displays the most compact distributions and minimal outliers across all workloads. By partitioning data into smaller shards and scheduling their transfer in parallel, $O^3$-LSM prevents the internal queuing delays and write stalls that plague traditional architectures, making it ideal for latency-sensitive, cloud-native applications.
+% We thank the reviewer for raising the issue of performance stability. Compaction-induced variance is indeed important for LSM systems. We will replot all the throughput evaluation figures as exemplified in Figure~\ref{fig:stable} with a box-plot, and provide a time-series plot of throughput over time to illustrate performance fluctuations. 
+
+
+% \begin{figure}[t]
+%   \centering
+%   \begin{minipage}[t]{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{sec5-2_5G_stability_boxplot_randomwrite.pdf}
+%     \captionsetup{labelformat=parens, labelsep=space}
+%   \end{minipage}
+%   \caption{Random Write Throughput Stability.}
+%   \label{fig:stable}
+% \end{figure}
+
+
+
+\reviewercomment{
+\textbf{R1.Q4.} How difficult would it be to add a similar breakdown of the execution steps in Table 2 for the other implementations?
+}
+
+In revision, we provided a detailed latency breakdown for $O^3$-LSM in Table 3 and compared it against Disagg-RocksDB, CaaS-LSM, Nova-LSM, and a Naive DM Solution. For systems that do not utilize a separate "fetch metadata and memtable blocks" (FM) phase, we report the time for metadata packaging/parsing (MP), installation/finalization (IF), and the core merging/writing to storage (Flush). The results demonstrate that $O^3$-LSM’s shard-level flush offloading adds only a 7\% average end-to-end latency compared to the local baseline. While the FM phase accounts for 5.7\% of the total execution time (54ms), the dominant costs remain centered on the inevitable data serialization and storage I/O. These findings confirm that our proposed collaborative flush offloading protocol introduces modest overhead that is largely hidden by overlapping operations, effectively decoupling the transfer costs from flush critical path and ensuring data movement does not become a bottleneck.
+% We thank the reviewer for the suggestion. The revision will add a similar breakdown for the other baselines. Since some systems do not have a separate ``fetch metadata and memtable blocks (\textbf{FM})” phase, we will omit this step for those systems and report the time of flush metadata packaging/parsing (\textbf{MP}), install/finalization (\textbf{IF}), and merge/serialize/write to DS (\textbf{Flush}) in the breakdown.
+\reviewercomment{
+\textbf{R1.Q5.} Is it possible to add any of the optimizations from Figure 10? For example, if you add Flush Offloading to CaaS-LSM, would that cause it to achieve the same performance as O3-LSM? Or are all these optimizations tightly coupled (well clearly 'no' if you can toggle them on/off in this experiment)?
+}
+
+We have integrated the design of memtable and flush offloading mechanisms of $O^3$-LSM into CaaS-LSM to evaluate the portability and generalizability of our proposed techniques. As shown in Table 7 (Section 5.3), these optimizations significantly enhance CaaS-LSM's baseline performance, achieving a random write throughput of 265.8 kops/s, a 4.4$\times$ improvement over the original CaaS-LSM, and reducing P99 latency by 51\% (from 169.1 $\mu$s to 82.4 $\mu$s). These results empirically demonstrate that decoupling the memtable from the local compute node and offloading the flush control plane are portable architectural benefits that can be widely adopted.
+
+% \edit{The revision will extend evaluation to add O$^3$-LSM optimizations (i.e., memtable offloading and flush offloading) on top of CaaS-LSM as baselines and study their impact to analyze impact of O$^3$-LSM's optimizations on a different system like CaaS-LSM.}
+% The revision will extend evaluation to add O$^3$-LSM optimizations (i.e., memtable offloading and flush offloading) on top of CaaS-LSM. These will be added as baselines to study the impact of O$^3$-LSM's optimizations on a different system like CaaS-LSM.
+
+
+\vspace{-5pt}
+\section*{Reviewer 2}
+\vspace{-5pt}
+\reviewercomment{
+\textbf{R2.O1.} The fault tolerance section is brief and lacks depth. It seems that disaggregation and the optimizations introduce new failure domains that are not explored. For example, what happens if there is a partial failure during shard-level flush? Does this lead to inconsistent state if only partial state is transferred?
+
+\textbf{R2.O1.} How O3 change failure semantics with sharded flushes?
+}
+
+We have expanded Section 4.6 and explicitly classify failures into job-level and node-level failures, and show why partial failures cannot lead to an inconsistent state as follows:
+
+\textbf{Job-level failures.}job-level failures are handled by retry or rescheduling, while correctness is always protected by the CN’s WAL and the Manifest:
+1) Offloaded memtables on DM are immutable replicas of the WAL-protected state on the CN. If a transfer fails or completes only partially, the CN simply releases the partial copy on DM and retries the offload after replaying its WAL.
+2) For shard-level flushing, the protocol runs in four phases (Prepare, Assign, Execute, Finalize) and only becomes visible after a COMMIT and Manifest update. If a shard-level flush job fails during Execute, the scheduler discards any partially written SSTables as garbage and reschedules the shard using the original immutable memtable on DM. Thus, partial job outputs are never installed, and at worst, the system does extra work.
+3) For read delegation, delegated reads may fail if a DM access times out or the data region is being reclaimed. The delegated read simply returns a safe miss, and the CN retries the lookup locally, first checking its active memtable and WAL region, and if necessary, fetching value from DS. Because delegated reads never modify DB state, and CN’s recent data always overrides older versions, this will not lead to inconsistent state.
+
+\textbf{Node-level failures.} These correspond to crashes or unavailability of entire nodes (CN, DM, or scheduler). O$^3$-LSM recovers them using standard LSM invariants (WAL + Manifest) plus conservative handling of remote state:
+1) CN failure: the scheduler instructs DM to release any memtables associated with that CN. After a restart, the CN replays its WAL, reconstructs immutable memtables, re-offloads them to DM, and re-issues pending flush requests.
+2) DM failure: the scheduler treats all jobs involving that DM as failed, discards their partial outputs, and lets CN reconstruct and re-offload memtables from its WAL once DM recovers.
+3) Scheduler failure: it either resumes Finalize if COMMIT was already recorded for the current job and the Manifest already been installed, or discards incomplete jobs and lets CNs retry. In either case, no partially flushed SSTables are made visible in the Manifest.
+Overall, our design remains all-or-nothing at the Manifest boundary, partial results from failed jobs or nodes may cause retries, but never lead to partially installed SSTables or inconsistent state. 
+
+
+% Our implementation already systematically classifies failures into \textbf{\textit{job-level}} and \textbf{\textit{node-level}} cases. In the revision, we will follow our implementation to show how partial failures do not lead to inconsistent states. 
+% \textbf{Job-level failures and handling} (e.g., offload, shard flush, delegated reads) are handled by retry/rescheduling while discarding any partial DM outputs, so only data fully consistent with the WAL and admitted via a manifest update can become visible. At worst, the system does extra work. 
+% \textbf{Node-level failures and handling} (e.g., CN, DM, scheduler crashes) are recovered by WAL replay and conservative treatment of remote state, treating any job that did not reach a manifest-visible COMMIT as failed and cleaning up its partial artifacts, and ensuring only fully committed SSTables are exposed.
+% In the revision, we will provide a detailed description of each failure mode and recovery paths to enhance the fault-tolerance discussion
+
+\reviewercomment{
+\textbf{R2.O2.} The sharding optimization is not very well explored. How are sharding decisions made? Is there dynamic repartitioning? What happens if a single shard dominates the write workload?
+}
+
+In O$^3$-LSM, sharding is based on a lightweight deterministic hash partitioning over the key space. This provides a simple, low-overhead mechanism that produces multiple independent shard tasks that can be flushed in parallel.
+While O$^3$-LSM does not currently implement dynamic repartitioning, O$^3$-LSM handles imbalance by allowing other executors to continue flushing shards independently. If a shard becomes a hotspot, the scheduler will receive more flush tasks of that shard and distribute them across the executors for parallelism. As shown in Figure 8, $O^3$-LSM performs well under both Zipfian (highly skewed) and uniform workloads. We also extended the evaluation to compare performance with and without sharding under skewed distributions. As discussed in Section 5.3 (Shard-level optimization part), sharding boosts uniform write throughput from 268.1 to 428.9 kops (a 1.6$\times$ improvement). Even under Zipfian writes, $O^3$-LSM achieves 409.5 kops, which represents a 1.7$\times$ gain over the non-sharded baseline (241.2 kops). This demonstrates that parallelizing shard flushes effectively mitigates hotspots and maintains high performance by allowing multiple independent flush tasks to proceed concurrently.
+
+\reviewercomment{
+\textbf{R2.O3.} Some of the flush scheduling details are not well specified. While the cost model and assignment logic are described at a high level, elements are missing such as the impact of mispredictions, and handling bursty behaviour.
+}
+
+We have extended the description of flush scheduler in Section 4.3. Our cost model is a simple deterministic function. The estimated cost of a shard-level flush is proportional to the shard’s data size. We employ a deterministic cost model that quantifies the real-time resource pressure on each node. For each candidate node $i$, we define a load factor $\text{load}_i = w_{\text{cpu}} u^{\text{cpu}}_i + w_{\text{io}} u^{\text{io}}_i + w_{\text{queue}} u^{\text{queue}}_i$, the weights ($w$) are pre-configured scaling factors that prioritize resources based on the hardware bottleneck (e.g., higher $w_{\text{io}}$ for I/O-bound environments). The utilization metrics ($u$) are normalized values: $u^{\text{cpu}}_i$ is the ratio of active flush threads to the total thread pool size, $u^{\text{io}}_i$ represents the current storage write throughput relative to the node’s peak calibrated bandwidth, and $u^{\text{queue}}_i$ measures the current number of pending shards against the maximum allowable queue depth. The estimated cost of assigning a shard of size $\textit{bytes}$ to node $i$ is calculated as $\text{cost}_i = \textit{bytes} \cdot (1 + \text{load}_i)$. A greedy policy selects the node with the lowest estimated cost for flush job.
+
+Mispredictions do not affect correctness and have limited long-term impact. After each shard completes, the scheduler recomputes $\text{load}_i$ from fresh CPU/IO/queue signals, so each new job uses updated costs and transient mispredictions do not accumulate. To handle bursty behavior, the scheduler maintains a dynamic pool of flush executors across CNs and DM nodes to balance the flush loads and mitigate write bursts happening in certain CNs. As shown in Table 5, the experimental results validate the effectiveness of our scheduling algorithm, demonstrating its ability to distribute load across the cluster and prevent individual node saturation.
+
+\reviewercomment{
+\textbf{R2.O4} The interaction of O3 with deeper compaction levels a (L1+) are not explored. While shard level flush reduces L0 overlap, what does this change downstream?
+
+\textbf{R2.Q2.} How does O3 change operations lower down the LSM layers (e.g., compaction or merge)?
+}
+
+We thank the reviewer for asking about the interaction between O$^3$-LSM and deeper compaction levels (L1+). As discussed in R1.O3, O$^3$-LSM does not change compaction logic below L1. However, it operates on fewer overlapping SSTables and therefore incurs less write amplification. We extended the evaluation to quantify downstream impact by reporting compaction writes at different levels for O$^3$-LSM and Disagg-RocksDB across Random Write and Mixed workloads. As shown in Table 2 (Section 5.3), O$^3$-LSM reduces overall write amplification compared to the baseline.
+
+\reviewercomment{
+\textbf{R2.M2.} The paper is light on details of concurrency. How do updates work with the cache-enhanced read delegation?
+
+}
+
+In O$^3$-LSM, KV updates are handled by the active memtable at CN and are made durable via the WAL before becoming visible. The local key-offset cache only stores KVs belonging to immutable memtables on DM. To respond to a read query, O$^3$-LSM first checks the active memtable and then searches the local key-offset cache or delegated reads if no newer version exists in the active memtable. This hierarchical search ensures that reads always reflect the most recent updates while leveraging the DM for older, immutable data.
+
+\reviewercomment{
+\textbf{R2.M3.} It would be interesting to look at the metadata overhead of the various indexes and data structures.
+}
+
+We have included a detailed quantification of the metadata overhead introduced by $O^3$-LSM in Section 4.5. (1) Memtable Transfer Metadata, which is a compact 114-byte record containing start addresses for index and KV blocks on both the compute node and DM, ensuring an overhead of less than 0.0002\% for a standard 64 MB memtable; and (2) Flush Metadata Packages, which consist of a 572-byte package built by the owning LSM-KVS to coordinate offloaded execution. These results demonstrate that $O^3$-LSM’s control plane is lightweight, ensuring that metadata synchronization remains a negligible fraction of total system traffic.
+
+% We thank the reviewer for this suggestion. We included an explanation of the metadata overhead introduced by O$^3$-LSM. Specifically, we will describe (1) the metadata associated with transferred memtables, and (2) the offloaded flush metadata.
+
+% We appreciate the reviewer's suggestion to examine the metadata overhead. In $O^3$-LSM, we have designed the metadata to be highly compact and lightweight, ensuring it does not become a bottleneck for the compute node (CN).For a typical 64 MB memtable offloaded to DM, the metadata overhead is broken down as follows:Transferred Memtable Metadata: The CN maintains a small record (approximately 128 bytes) containing the RDMA memory handles and shard boundaries of the index and KV-blocks. This represents a negligible overhead of less than 0.001\% of the memtable size.Bloom Filters: To accelerate the read path, $O^3$-LSM can store a Bloom filter for each KV-shard at the CN. Using a standard 10 bits per key, the Bloom filter for a 64 MB memtable (roughly 640K entries) is approximately 800 KB, which is a modest 1.2\% overhead.Flush Metadata: The control messages used to coordinate offloaded flush tasks consist of basic file numbers and block offsets. These messages are encapsulated in packets of approximately 572 bytes per task.Local Cache: $O^3$-LSM allocates a fixed 64 MB key-offset cache at the CN to buffer hot indices and reduce RDMA round-trips for read delegation.Overall, the dynamic metadata overhead is approximately 1.3\% of the offloaded data size, which is effectively managed by the CN even when hosting multiple LSM-KVS instances.
+\vspace{-5pt}
+\section*{Reviewer 3}
+\vspace{-5pt}
+\reviewercomment{
+\textbf{R3.O1.} The comparison between O$^3$-LSM and any other baseline is not completely fair, because the throughput or latency of O3-LSM is collected when SSTs are not yet persisted on DS, while other baselines need to wait for DS flush.
+}
+
+We thank the reviewer for raising this concern. We clarify that the comparison is fair because O$^3$-LSM also waits for SSTable persistence to disaggregated storage (DS) before reporting throughput or latency. Unlike dLSM, which is a pure in-memory design and therefore does not incur DS flush cost, O$^3$-LSM follows the standard LSM durability model that immutable memtables are flushed into SSTables on DS, the same as other baselines (e.g., CaaS-LSM and Disagg-RocksDB) do. As shown in Table 2, O$^3$-LSM persists SSTs to DS by parallelizing shard tasks and reducing $L_0$ overlap so that downstream compaction performs less I/O. Our design changes how the memtable and flush are handled, but it does not skip or delay SSTable persistence.
+
+\reviewercomment{
+\textbf{R3.O2.} If you keep writing faster than you can flush to DS, eventually DM fills up too. What happens when DM reaches capacity? Do you get write stalls again?
+}
+
+O$^3$-LSM and other baselines (e.g., Disagg-RocksDB and CaaS-LSM) will experience write slowdown/stalls once all write buffers are exhausted.
+On one hand, O$^3$-LSM can mitigate this by amortizing large flushes into sharded, offloaded flush tasks that can be executed in parallel from multiple CNs or even DM nodes. On the other hand, the shared memory space of DM can balance the memory usage between LSM instances with high elasticity. 
+
+In the revised paper, we have added an experiment in Section 5.5 comparing a configuration of 5 Compute Nodes (CNs) sharing a 2.5 GB DM pool against a fixed-partitioning setup where each CN is limited to 0.5 GB budget at DM. As summarized in Table 10, the shared DM pool improves system resilience against write stalls by elastically absorbing skewed write traffic across nodes. In the fixed configuration, individual CNs frequently exhaust their quotas at DM, resulting in 840 total stalls and a high P99 latency of 240 ms. The shared pool configuration reduces the total stall count by 92.2\% (down to 65) and slashes P99 latency by over 5$\times$. By decoupling memory resources from specific compute instances, $O^3$-LSM allows instances with high write intensity to borrow idle capacity from the pool. This elasticity, combined with our shard-level flush offloading, ensures a high aggregate total throughput (5 CNs in total) of 2.62 Mops/s, representing a 41.6\% improvement over the fixed partitioning baseline.
+
+\reviewercomment{
+\textbf{R3.O3.} The key design (Section 4.3) of collaborative flush offloading is not fully validated. "The scheduler maintains a dynamic pool of executors (the executors at CNs and DM nodes) that register via heartbeats and are removed on liveness failure." Only one DM is used in the evaluation across the board. Therefore, the results cannot be generalized.
+}
+
+We thank the reviewer for pointing out this. Multiple DM nodes can be used since O$^3$-LSM maintains the DM node information of each offloaded memtable as part of the memtable metadata, which are used during offloading, read delegation, and memtable reclaiming. In the revised paper, we have expanded our scalability evaluation in Section 5.5 to include the scenario with multiple DM nodes serving a cluster of CNs. As summarized in Table 9, $O^3$-LSM achieves consistent performance gains as the number of DM nodes increases. This architectural flexibility allows the system to scale effectively and prevents any single DM node from becoming a network or CPU bottleneck, enabling $O^3$-LSM to scale its "Memory Tier" resources to meet the demands of larger working sets.
+
+\reviewercomment{
+\textbf{R3.O4.} Another key design shard-level optimization is not fully validated. We also don't know whether or not O3-LSM could mitigate bursty network bandwidth as claimed in Section 4.4.
+}
+
+We have added measurements of average and peak network throughput across nodes to demonstrate how shard-level partitioning mitigates bandwidth bursts. As shown in Table 6, $O^3$-LSM’s sharding mechanism plays a critical role in smoothing network traffic. Without this optimization, the system exhibits highly bursty behavior, with peak CN$\rightarrow$DM throughput reaching 963.2 MB/s against an average of only 39.2 MB/s. By partitioning memtables into shards and scheduling their transfer and flush in parallel, $O^3$-LSM reduces peak CN$\rightarrow$DM traffic by 6.5$\times$ (down to 146.2 MB/s) while increasing the average throughput by 1.5$\times$. This "smoothing" effect mitigates bandwidth bursts by breaking large flush units into smaller shard-level tasks, thereby smoothing network traffic across nodes in disaggregated environments.
+
+\reviewercomment{
+\textbf{R3.O5.} The paper doesn't describe the eviction policy of the local key-offset cache.
+}
+
+% In our implementation, the local key-offset cache is bounded in size and uses an LRU-style eviction policy. Exploring the eviction policy of the local key-offset cache is not the main focus of this paper. In the revision, we will clarify this.
+In our implementation, the local key–offset cache is bounded in size and uses an LRU-style eviction policy. Cache policy design is orthogonal to our main contributions; we have clarified in revision.
+
+\reviewercomment{
+\textbf{R3.O6.} The paper doesn't explicitly detail the mechanism for ensuring no reads are in-flight before reclaiming DM space.
+}
+
+In our design, when an immutable memtable becomes obsolete (its data has persisted to DS), we first remove it from the memtable metadata (with DB mutex), so that no new read queries are issued to this memtable. Then, LSM notifies the DM node to reclaim the corresponding memory space (remove the memtable from DM metadata first and then reclaim the data space lazily). If a delegated read happens to be in flight while reclamation is occurring, DM will either be able to search the KV (i.e., read query executed before DM metadata update) or return NotFound (CN will continue searching the DS). We have enhanced our design description in Section 4.3.
+
+\reviewercomment{
+\textbf{R3.O7.} One of the contributions cache-enhanced read delegation (i.e., choosing between one-sided RDMA and two-sided RDMA) is not novel. Both "Designing Distributed Tree-based Index Structures for Fast RDMA-capable Networks" (SIGMOD'19) and "DEX: Scalable Range Indexing on Disaggregated Memory" (VLDB'24) use RDMA offloading (i.e., selectively doing two-sided RDMA). Neither is cited or discussed in this paper.
+}
+
+Both the SIGMOD’19 and VLDB’24 papers indeed employ selective RDMA offloading. At a high level, they share a similar mechanism with our cache-enhanced read delegation. However, their contexts and design goals differ significantly from O$^3$-LSM. The SIGMOD’19 work focuses on accelerating distributed tree traversal over RDMA, and DEX (VLDB’24) proposes a range index designed for disaggregated memory. In contrast, O$^3$-LSM integrates selective RDMA usage within an LSM-tree, where delegated reads must coexist with WAL-based durability, immutable memtable offloading, and shard-level flush semantics. We have cited both papers and added a brief discussion in our related work.
+
+\reviewercomment{
+\textbf{R3.O8.} There is no need to discuss CXL at the end of Section 1, as your claim "further enhance system performance" cannot be justified at this point.
+}
+
+As discussed in R1.Q1, O$^3$-LSM does not require a full redesign when CXL becomes available and remains beneficial. We removed the CXL discussion from the end of Section 1 and added a short discussion related to CXL in the design section (Section 4.1).
+
+\reviewercomment{
+\textbf{Editorial Corrections (R1.M1-M11 and R3.M1-M4)}
+}
+
+We have corrected all of them in the revision and conducted careful proofreading to correct all the grammar issues.
+
+
+% \section*{Revision Plan}
+% \textbf{1. Add More Evaluation and Analysis}
+
+% % \noindent 1) Add WA and network I/O analysis for all Section~5.2 workloads. 2) Extend evaluation to compare configurations with and without shard-level optimization under skewed workloads, and report average/peak network bandwidth to show how shard-level flush mitigates bandwidth bursts. 3) Extend value-size experiments to include 512B and 1024B vals. 4) Expand KvRocks evaluation with richer \texttt{redis-benchmark} workloads (GET/SET mixes with 10/90, 50/50, and 90/10 ratios, and pipelined variants), and evaluate co-located and remote clients. 5) Add box-plots and throughput time-series to illustrate performance stability. 6) Provide a flush breakdown for baselines. 7) Add O$^3$-LSM optimizations to CaaS-LSM and evaluate impact. 8) Add multi-DM scalability results. 9) Add a write-stall experiment comparing shared DM pool (5~CNs, 2.5~GB total) versus per-node DM (0.5~GB per CN).
+% \begin{compactItemize}    
+%     \item Add WA and network I/O analysis for all Section~5.2 workloads.
+%     \item Extend evaluation to compare configurations with and without shard-level optimization under skewed workloads, and report average/peak network bandwidth to show how shard-level flush mitigates bandwidth bursts.
+%     \item Extend value-size experiments to include 512B and 1024B vals.
+%     \item Expand KvRocks evaluation with richer \texttt{redis-benchmark} workloads (GET/SET mixes with 10/90, 50/50, and 90/10 ratios, and pipelined variants), and evaluate co-located and remote clients.
+%     \item Add box-plots and throughput time-series to illustrate performance stability.
+%     \item Provide a flush breakdown for baselines.
+%     \item Add O$^3$-LSM optimizations to CaaS-LSM and evaluate impact.
+%     \item Add multi-DM scalability results.
+%     \item Add a write-stall experiment comparing shared DM pool (5~CNs, 2.5~GB total) versus per-node DM (0.5~GB per CN).
+% \end{compactItemize}
+% % \begin{compactItemize}    
+% %     \item Add WA and network I/O analysis for all Section~5.2 workloads.
+% %     \item Extend evaluation to compare configurations with and without shard-level optimization under skewed workloads, and report average/peak network bandwidth to show how shard-level flush mitigates bandwidth bursts.
+% %     \item Extend value-size experiments to include 512B and 1024B vals.
+% %     \item Expand KvRocks evaluation with richer \texttt{redis-benchmark} workloads (GET/SET mixes with 10/90, 50/50, and 90/10 ratios, and pipelined variants), and evaluate co-located and remote clients.
+% %     \item Add box-plots and throughput time-series to illustrate performance stability.
+% %     \item Provide a flush breakdown for baselines.
+% %     \item Add O$^3$-LSM optimizations to CaaS-LSM and evaluate impact.
+% %     \item Add multi-DM scalability results.
+% %     \item Add a write-stall experiment comparing shared DM pool (5~CNs, 2.5~GB total) versus per-node DM (0.5~GB per CN).
+% % \end{compactItemize}
+
+% \noindent
+% \textbf{2. Improve Architectural Explanation and Discussion}
+
+% % \noindent 1) Rewrite the Section~1 contribution description at a higher level and clarify how it addresses the core problems. 2) Add a discussion on the relationship between O$^3$-LSM and CXL, and move it from Section~1 to the discussion section. 3) Expand Section~4.6 to classify failures into job-level and node-level and describe how these failures are handled. 4) Clarify the deterministic cost model for flush scheduling and explain how mispredictions and bursty workloads are handled. 5) Expand on concurrency in cache-enhanced read delegation. 6) Add explanation for metadata overhead introduced by O$^3$-LSM. 7) Add discussion of prior work (SIGMOD’19, VLDB’24), including similarities and differences with our design.
+% \begin{compactItemize}
+%     \item Rewrite the Section~1 contribution description at a higher level and clarify how it addresses the core problems.
+%     \item Add a discussion on the relationship between O$^3$-LSM and CXL.cache/CXL.mem, and move this content from Section~1 to the discussion section.
+%     \item Expand Section~4.6 to classify failures into job-level and node-level and describe how these failures are handled.
+%     \item Clarify the deterministic cost model for flush scheduling and explain how mispredictions and bursty workloads are handled.
+%     % \item Expand on concurrency in cache-enhanced read delegation.
+%     \item Add explanation for metadata overhead introduced by O$^3$-LSM. (request)
+%     \item Add discussion of prior work (SIGMOD’19, VLDB’24), including similarities and differences with our RDMA delegation design.
+% \end{compactItemize}
+% % \begin{compactItemize}
+% %     \item Rewrite the Section~1 contribution description at a higher level and clarify how it addresses the core problems.
+% %     \item Add a discussion on the relationship between O$^3$-LSM and CXL.cache/CXL.mem, and move this content from Section~1 to the discussion section.
+% %     \item Expand Section~4.6 to classify failures into job-level and node-level and describe how these failures are handled.
+% %     \item Clarify the deterministic cost model for flush scheduling and explain how mispredictions and bursty workloads are handled.
+% %     \item Expand on concurrency in cache-enhanced read delegation.
+% %     \item Add explanation for metadata overhead introduced by O$^3$-LSM.
+% %     \item Add discussion of prior work (SIGMOD’19, VLDB’24), including similarities and differences with our RDMA delegation design.
+% % \end{compactItemize}
+
+% \noindent
+% \textbf{3. Fix Presentation and Writing Issues}
+
+% % \noindent 1) Add read/write ratio annotations to Figure~7. 2) Clarify in Figure~1(b) that disaggregated LSMs still maintain the full L0/L1/\ldots{} hierarchy. 3) Correct all grammar, terminology, and formatting issues. 4) Clarify the LRU eviction policy used in our design. 5) Improve text around stability analysis, shard-level design, and flush scheduling for greater clarity.
+% \begin{compactItemize}
+%     \item Add read/write ratio annotations to Figure~7.
+%     \item Clarify in Figure~1(b) that disaggregated LSMs still maintain the full L0/L1/\ldots{} hierarchy.
+%     \item Correct all grammar, terminology, and formatting issues.
+%     \item read on the flight
+%     \item Clarify the LRU eviction policy used in our design.
+%     \item Improve text around stability analysis, shard-level design, and flush scheduling for greater clarity.
+% \end{compactItemize}
+% % \begin{compactItemize}
+% %     \item Add read/write ratio annotations to Figure~7.
+% %     \item Clarify in Figure~1(b) that disaggregated LSMs still maintain the full L0/L1/\ldots{} hierarchy.
+% %     \item Correct all grammar, terminology, and formatting issues.
+% %     \item Clarify the LRU eviction policy used in our design.
+% %     \item Improve text around stability analysis, shard-level design, and flush scheduling for greater clarity.
+% % \end{compactItemize}
+
+% % \bibliographystyle{ACM-Reference-Format}
+% % \bibliography{security-references, references}
+
+\end{document}

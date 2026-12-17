@@ -1,0 +1,123 @@
+\documentclass[sigconf, nonacm]{acmart}
+
+% Other imported packages - Viraj
+\usepackage{xurl}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\newtcolorbox{mybox}[1][blue]{
+    enhanced,
+    colframe={black!25!white},
+    top=2pt,
+    bottom=2pt,
+    left=2pt,
+    right=2pt
+}
+
+\newtcolorbox{mybox2}[1][blue]{
+    enhanced,
+    boxrule=0pt,frame hidden,
+    borderline west={3pt}{0pt}{#1!45!white},
+    colback=#1!7.5!white,
+    sharp corners,
+    top=2pt,
+    bottom=2pt,
+    left=5pt,
+    right=0pt
+}
+
+\newcommand{\viraj}[1] {{\color{blue}Qi: {#1}}}
+\newcommand{\zhichao}[1] {{\color{red}Zhichao: {#1}}}
+
+\begin{document}
+
+\title{Problems for SIGMOD Submission 1254\\{"O3-LSM: Maximizing Disaggregated LSM Write Performance via Three-Layer Offloading"}}
+
+\settopmatter{printfolios=true}
+\maketitle
+R1
+
+O1 - The description of the contributions in Section 1 is not helpful because you start talking about the internals of your approach without more context. For example, you start talking about "index-block" and "KV-block" as enhancements to skip lists without understanding how it solves Problem \#3 above it. Why does the reader need to know about these components at this point in the paper?
+
+O2 - The moneyshot experiment in Section 5.2 is interesting but clearly show a trend that O3-LSM's performance decreases substantially as the value size increases. First of all, it would be helpful to list the read/write ratios for these workloads in Figure 7 so that they are more upfront instead of embedded them in the text. Second, it looks like that the performance drops nearly 50\% (~400kops -> ~200kops) when the value size increases from 64b to 256b. This happens for both connection speeds on all workloads except for RandomRead on 1Gbps. You provide a single dLSM number per workload but don't report what value size you use for it and whether it exhibits the same downward trend as O3-LSM. What happens when you use 512b + 1024b value sizes? Does O3-LSM perform the same as the other baselines?
+
+O3 - You should report the write amplification for the different implementations for the Section 5.2 workloads. 256b values * 50M writes ~= 12.5GB of writes. How much total data after compaction are the implementations reading/writing? The analysis in Section 5.2 suggests that O3-LSM writing less than the others but it would helpful to measure that. I would also measure network I/O as well. There are a lot of moving parts in O3-LSM and it would be helpful understand what component is doing what.
+
+O4 - Although it is swell that you integrated O3-LSM into KvRocks, the workload you ran with it in Section 5.4 was disappointing. Are you just running GET and SETs? Isn't this workload basically the same as the db\_bench and YCSB workload from Section 5.2? Presumably the `redis-benchmark` client is running on the same box as KvRocks? What real-world application would run all the SETs first followed by the GETs? Why not mix the workload? Why didn't you include Nova-LSM in the results in Table 4?
+
+Q1 - Although CXL.cache/CXL.mem hardware is not available yet, it would be nice if the authors could say more about what would change in their design when CXL becomes available. Is it a complete re-design? Would O3-LSM's design decisions change?
+
+Q2 - Are you implying in Figure 1(b) that disaggregated LSM architectures do not have SSTable levels like the monolithic architecture in Figure 1(a)?
+
+Q3 - How stable are the performance results for these systems? In real-world LSMs, compaction greatly affects performance/latency. You add error bars to your throughput graphs (Figures 7 + 8 + 9 + 10a + 11a + 12). You should also data labels for these bars as well.
+
+Q4 - How difficult would it be to add a similar breakdown of the execution steps in Table 2 for the other implementations?
+
+Q5 - Is it possible to add any of the optimizations from Figure 10? For example, if you add Flush Offloading to CaaS-LSM, would that cause it to achieve the same performance as O3-LSM? Or are all these optimizations tightly coupled (well clearly 'no' if you can toggle them on/off in this experiment)?
+
+
+R2
+
+O1. The fault tolerance section is brief and lacks depth. It seems that disaggregation and the optimizations introduce new failure domains that are not explored. For example, what happens if there is a partial failure during shard-level flush? Does this lead to inconsistent state if only partial state is transferred from the memtable?
+
+O2. The sharding optimization is interesting, but not very well explored. How are sharding decisions made? Is there dynamic repartitioning? What happens if a single shard dominates the write workload?
+
+O3. Some of the flush scheduling details are not well specified. While the cost model and assignment logic are described at a high level, elements are missing such as the impact of mispredictions, and handling bursty behaviour.
+
+O4. The interaction of O3 with deeper compaction levels a (L1+) are not explored. While shard level flush reduces L0 overlap, what does this change downstream?
+
+Q1. How does O3 change the failure semantics with sharded flushes?
+
+Q2. How does O3 change operations lower down the LSM layers (e.g., compaction or merge)?
+
+M1. I really appreciated the breakdown of latency of reads, it showed the effect of the cache optimizations.
+
+M2. The paper is light on details of concurrency. How do updates work with the cache enhanced read delegation?
+
+M3. It would be interesting to look at the metadata overhead of the various indexes and data structures.
+
+R3
+
+O1. The comparison between O3-LSM and any other baseline is not completely fair, because the throughput or latency of O3-LSM is collected when SSTs are not yet persisted on disaggregated storage, while other baselines need to wait for DS flush.
+
+O2. If you keep writing faster than you can flush to DS, eventually DM fills up too. What happens when DM reaches capacity? Do you get write stalls again?
+
+O3. The key design (Section 4.3) collaborative flush offloading is not fully validated. "The scheduler maintains a dynamic pool of executors (the executors at CNs and DM nodes) that register via heartbeats and are removed on liveness failure." Only one DM is used in the evaluation across the board. Therefore, the results cannot be generalized.
+
+O4. Another key design (Section 4.4) shard-level optimization is not fully validated. We also don't know whether or not O3-LSM could really mitigate bursty network bandwidth as claimed in Section 4.4.
+
+O5. The paper doesn't describe the eviction policy of the local key-offset cache.
+
+O6. The paper doesn't explicitly detail the mechanism for ensuring no reads are in-flight before reclaiming DM space.
+
+O7. One of the contributions cache-enhanced read delegation (i.e., choosing between one-sided RDMA and two-sided RDMA) is not novel. Both "Designing Distributed Tree-based Index Structures for Fast RDMA-capable Networks" (SIGMOD'19) and "DEX: Scalable Range Indexing on Disaggregated Memory" (VLDB'24) use RDMA offloading (i.e., selectively doing two-sided RDMA). Neither is cited or discussed in this paper.
+
+O8. There is no need to discuss CXL at the end of Section 1, as your claim "further enhance system performance" cannot be justified at this point.
+
+
+
+
+\end{document}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Example write amplification for RandomWrite (256\,B values, 50M writes).\qi{pending}}
+\label{tab:wa-example}
+\begin{tabular}{lcc}
+\toprule
+Metric               & O3-LSM & Disagg. RocksDB \\
+\midrule
+L0 compaction writes (GB)        & 12.6   & 12.7     \\
+L1 compaction writes (GB)   & 17.4   & 22.4     \\
+L2 compaction writes (GB)   & 18.1   & 24.2     \\
+Total physical bytes (GB)   & 50.1  & 59.3    \\
+Write amplification (WA)    & 3.9 & 4.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
